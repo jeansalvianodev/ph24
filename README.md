@@ -55,8 +55,8 @@ Aplicação fullstack criada para realizar testes com a API da IA PH24, que inte
 ### 1. Clone o repositório
 
 ```bash
-git clone https://github.com/seu-usuario/ph24-test-tool.git
-cd ph24-test-tool
+git clone https://github.com/seu-usuario/ph24.git
+cd ph24
 ```
 
 ### 2. Backend (Node.js)
