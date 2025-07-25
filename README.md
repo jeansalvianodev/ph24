@@ -117,9 +117,3 @@ npm run dev
 - Discord Webhooks
 - Base64 / Byte Array conversion
 
----
-
-## 📬 Contato
-
-Desenvolvido por [Seu Nome ou @GitHubHandle]  
-Caso queira trocar ideias, testar junto ou contribuir, fique à vontade para chamar!
