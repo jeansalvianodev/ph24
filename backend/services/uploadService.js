@@ -9,7 +9,7 @@ async function uploadPrescription(token, whatsapp, name, base64File, fileName = 
     }
 
     const fileBuffer = Buffer.from(base64File, 'base64');
-    fileBytes = Array.from(fileBuffer);
+    fileBytes = Array.from(fileBuffer).filter((_, i, arr) => i < arr.length);
 
     if (!fileBytes.length || !whatsapp || !fileName) {
       console.error('Dados inválidos para envio', {
