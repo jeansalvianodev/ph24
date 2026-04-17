@@ -12,6 +12,18 @@ const PORT = 3001;
 app.use(cors());
 app.use(bodyParser.json({ limit: '10mb' }));
 
+function now() {
+  return process.hrtime.bigint();
+}
+
+function elapsedMs(start) {
+  return Number(process.hrtime.bigint() - start) / 1_000_000;
+}
+
+function roundMs(ms) {
+  return Math.round(ms * 100) / 100;
+}
+
 app.get('/', (req, res) => {
   res.send('PH24 API está online!');
 });
@@ -74,6 +86,7 @@ ${jsonString}
 }
 
 app.post('/upload', async (req, res) => {
+  const requestStart = now();
   const { clientId, clientSecret, codeCompany, whatsapp, name, fileBase64, fileName } = req.body;
 
   if (!clientId || !clientSecret || !codeCompany || !whatsapp || !name || !fileBase64) {
@@ -81,10 +94,14 @@ app.post('/upload', async (req, res) => {
   }
 
   try {
-    const token = await getAccessToken(clientId, clientSecret, process.env.TOKEN_URL);
-    console.log('Token gerado com sucesso');
+    const tokenStart = now();
+    const tokenResult = await getAccessToken(clientId, clientSecret, process.env.TOKEN_URL);
+    const token = tokenResult.accessToken;
+    const tokenMs = roundMs(elapsedMs(tokenStart));
+    console.log(tokenResult.cacheHit ? 'Token reutilizado do cache' : 'Token gerado com sucesso');
 
-    const result = await uploadPrescription(token, whatsapp, name, fileBase64, fileName || 'receita.jpg', codeCompany);
+    const uploadResult = await uploadPrescription(token, whatsapp, name, fileBase64, fileName || 'receita.jpg', codeCompany);
+    const result = uploadResult.data;
 
     if (!result) {
       return res.status(200).json({
@@ -92,11 +109,23 @@ app.post('/upload', async (req, res) => {
       });
     }
 
-    await sendToDiscord(result, clientId);
+    const timings = {
+      tokenMs,
+      tokenCacheHit: tokenResult.cacheHit,
+      ...uploadResult.timings,
+      totalUntilResponseMs: roundMs(elapsedMs(requestStart)),
+    };
 
     res.status(200).json({
       message: 'Receita transcrita com sucesso!',
       data: result,
+      ph24Response: result,
+      timings,
+      meta: uploadResult.meta,
+    });
+
+    sendToDiscord(result, clientId).catch((err) => {
+      console.error('Erro ao enviar resultado ao Discord em background:', err.message);
     });
   } catch (error) {
     const status = error?.response?.status || 500;
