@@ -54,6 +54,8 @@ function UploadForm({ credentials }) {
   const [response, setResponse] = useState(null);
   const [loading, setLoading] = useState(false);
 
+  const formatMs = (value) => `${Number(value || 0).toLocaleString('pt-BR')} ms`;
+
   const handleFileChange = (e) => {
     setFile(e.target.files[0]);
   };
@@ -106,8 +108,29 @@ function UploadForm({ credentials }) {
     return (
       <div className="response">
         <h3>{response.message || '📄 Receita'}</h3>
-        {response.data ? (
-          <FormattedJsonView data={response.data} />
+        {response.timings && (
+          <div style={{ marginBottom: 16 }}>
+            <h4>Tempos</h4>
+            <p>
+              Token: {formatMs(response.timings.tokenMs)}
+              {response.timings.tokenCacheHit ? ' (cache)' : ''}
+            </p>
+            <p>Transformar em bytes: {formatMs(response.timings.bytesConversionMs)}</p>
+            <p>PH24: {formatMs(response.timings.ph24RequestMs)}</p>
+            <p>Total ate o retorno: {formatMs(response.timings.totalUntilResponseMs)}</p>
+            {response.meta?.fileBytesLength ? (
+              <p>Tamanho em bytes: {response.meta.fileBytesLength.toLocaleString('pt-BR')}</p>
+            ) : null}
+            {response.meta?.ph24Status ? (
+              <p>Status PH24: {response.meta.ph24Status}</p>
+            ) : null}
+          </div>
+        )}
+        {response.ph24Response || response.data ? (
+          <>
+            <h4>Retorno da PH24</h4>
+            <FormattedJsonView data={response.ph24Response || response.data} />
+          </>
         ) : (
           <p>Sem dados disponíveis.</p>
         )}
