@@ -5,11 +5,19 @@ const bodyParser = require('body-parser');
 const axios = require('axios');
 const { getAccessToken } = require('./services/authService');
 const { uploadPrescription } = require('./services/uploadService');
+const { createPartnerBudget } = require('./services/partnerBudgetService');
 
 const app = express();
 const PORT = 3001;
 
-app.use(cors());
+app.use(
+  cors({
+    origin: '*',
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
+  }),
+);
+app.options(/.*/, cors());
 app.use(bodyParser.json({ limit: '10mb' }));
 
 function now() {
@@ -87,7 +95,7 @@ ${jsonString}
 
 app.post('/upload', async (req, res) => {
   const requestStart = now();
-  const { clientId, clientSecret, codeCompany, whatsapp, name, fileBase64, fileName } = req.body;
+  const { clientId, clientSecret, codeCompany, whatsapp, name, fileBase64, fileName, orcamentoId } = req.body;
 
   if (!clientId || !clientSecret || !codeCompany || !whatsapp || !name || !fileBase64) {
     return res.status(400).json({ message: 'Campos obrigatórios ausentes.' });
@@ -120,6 +128,7 @@ app.post('/upload', async (req, res) => {
       message: 'Receita transcrita com sucesso!',
       data: result,
       ph24Response: result,
+      orcamentoId: orcamentoId ?? null,
       timings,
       meta: uploadResult.meta,
     });
@@ -133,6 +142,34 @@ app.post('/upload', async (req, res) => {
     res.status(status).json({
       message: 'Erro ao processar receita.',
       detalhes: message,
+    });
+  }
+});
+
+app.post('/partner-budget', async (req, res) => {
+  const { connection, ph24Json, schema, patientName, whatsapp, comment, fileBase64, fileName, existingBudgetId } = req.body;
+
+  try {
+    const result = await createPartnerBudget({
+      connection,
+      payload: ph24Json,
+      schema,
+      patientName,
+      whatsapp,
+      comment,
+      fileBase64,
+      fileName,
+      existingBudgetId,
+    });
+
+    res.status(200).json({
+      message: 'Orcamento criado no banco do parceiro com sucesso.',
+      data: result,
+    });
+  } catch (error) {
+    res.status(400).json({
+      message: 'Erro ao criar orcamento no banco do parceiro.',
+      detalhes: error.message,
     });
   }
 });

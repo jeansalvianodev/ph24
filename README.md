@@ -70,7 +70,9 @@ Crie um arquivo `.env` com a URL do webhook do Discord e URL do token:
 
 ```env
 DISCORD_WEBHOOK_URL=https://discord.com/api/webhooks/...
-TOKEN_URL=https://ph24api.modfier.com/oauth/token
+TOKEN_URL=https://modauth.modfier.com/realms/modAddonPH24/protocol/openid-connect/token
+PH24_API_BASE_URL=https://ph24api.modfier.com
+PH24_UPLOAD_TIMEOUT_MS=60000
 ```
 
 Inicie o servidor:
