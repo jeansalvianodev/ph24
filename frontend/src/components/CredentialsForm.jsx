@@ -33,7 +33,7 @@ function CredentialsForm({ onSubmit }) {
       <input type="text" name="clientId" value={formData.clientId} onChange={handleChange} />
 
       <label>Client Secret:</label>
-      <input type="text" name="clientSecret" value={formData.clientSecret} onChange={handleChange} />
+      <input type="password" name="clientSecret" value={formData.clientSecret} onChange={handleChange} />
 
       <label>Code Company:</label>
       <input type="text" name="codeCompany" value={formData.codeCompany} onChange={handleChange} />

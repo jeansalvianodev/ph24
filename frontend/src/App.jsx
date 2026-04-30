@@ -8,7 +8,10 @@ function App() {
 
   return (
     <div className="container">
-      <h1>Envio de Receita - PH24</h1>
+      <h1>PH24 para Farmafácil</h1>
+      <p className="intro">
+        Envie a receita para a PH24, revise o JSON retornado e depois grave o orçamento no banco do parceiro.
+      </p>
       {!credentials ? (
         <CredentialsForm onSubmit={setCredentials} />
       ) : (
